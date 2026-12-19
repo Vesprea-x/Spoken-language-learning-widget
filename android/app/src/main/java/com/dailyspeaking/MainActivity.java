@@ -114,6 +114,7 @@ public class MainActivity extends Activity {
         popup.getMenu().add("组件字体颜色");
         popup.getMenu().add("组件字体大小");
         popup.getMenu().add("组件背景");
+        popup.getMenu().add("组件装饰");
         popup.getMenu().add("语料来源");
         boolean locked = getSharedPreferences("study", 0).getBoolean("widgetLocked", false);
         popup.getMenu().add(locked ? "解锁桌面组件" : "锁定桌面组件");
@@ -125,6 +126,7 @@ public class MainActivity extends Activity {
             else if (title.equals("组件字体颜色")) chooseColor();
             else if (title.equals("组件字体大小")) chooseSize();
             else if (title.equals("组件背景")) chooseBackground();
+            else if (title.equals("组件装饰")) chooseDecoration();
             else if (title.equals("语料来源")) showSource();
             else if (title.equals("锁定桌面组件") || title.equals("解锁桌面组件")) toggleLock(locked);
             else resetKnown();
@@ -177,6 +179,16 @@ public class MainActivity extends Activity {
             getSharedPreferences("study", 0).edit().putInt("widgetBackground", colors[i]).apply();
             changed();
         }).show();
+    }
+    void chooseDecoration() {
+        String[] names = {"无装饰", "月亮", "花朵", "太阳", "藤蔓"};
+        String[] values = {"none", "moon", "flower", "sun", "vine"};
+        new AlertDialog.Builder(this).setTitle("组件装饰")
+            .setMessage("透明背景会自动隐藏装饰。")
+            .setItems(names, (d, i) -> {
+                getSharedPreferences("study", 0).edit().putString("widgetDecoration", values[i]).apply();
+                changed();
+            }).show();
     }
     void chooseLanguage() {
         List<String> codes = SpeakingWidget.languages(this);

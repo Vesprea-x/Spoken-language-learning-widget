@@ -74,6 +74,15 @@ enum StudyStore {
     static var widgetBackground: Color {
         backgroundHex.isEmpty ? .clear : color(backgroundHex)
     }
+    static let decorations = [
+        (name: "无装饰", value: "none"), (name: "月亮", value: "moon"),
+        (name: "花朵", value: "flower"), (name: "太阳", value: "sun"), (name: "藤蔓", value: "vine")
+    ]
+    static var widgetDecoration: String {
+        get { defaults.string(forKey: "widgetDecoration") ?? "flower" }
+        set { defaults.set(newValue, forKey: "widgetDecoration") }
+    }
+    static var showsDecoration: Bool { !backgroundHex.isEmpty && widgetDecoration != "none" }
     static func mark(_ id: String) {
         var ids = known
         ids.insert(id)

@@ -6,6 +6,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.util.TypedValue;
+import android.view.View;
 import android.content.Intent;
 import android.widget.RemoteViews;
 import org.json.JSONArray;
@@ -56,6 +57,30 @@ public class SpeakingWidget extends AppWidgetProvider {
         }
         return null;
     }
+    static int backgroundResource(int color) {
+        switch (color) {
+            case 0xfff8f4e9: return R.drawable.bg_cream;
+            case 0xffffffff: return R.drawable.bg_white;
+            case 0xff000000: return R.drawable.bg_black;
+            case 0xff303735: return R.drawable.bg_dark;
+            case 0xff808080: return R.drawable.bg_gray;
+            case 0xff668985: return R.drawable.bg_teal;
+            case 0xff3976c2: return R.drawable.bg_blue;
+            case 0xff408060: return R.drawable.bg_green;
+            case 0xffd1873a: return R.drawable.bg_orange;
+            case 0xff8856a6: return R.drawable.bg_purple;
+            default: return 0;
+        }
+    }
+    static int decorationResource(String name) {
+        switch (name) {
+            case "moon": return R.drawable.decor_moon;
+            case "sun": return R.drawable.decor_sun;
+            case "vine": return R.drawable.decor_vine;
+            case "flower": return R.drawable.decor_flower;
+            default: return 0;
+        }
+    }
     static void render(Context c, AppWidgetManager manager, int id) {
         JSONObject p = current(c);
         android.content.SharedPreferences prefs = c.getSharedPreferences("study", 0);
@@ -64,7 +89,16 @@ public class SpeakingWidget extends AppWidgetProvider {
         views.setTextViewText(R.id.english, p == null ? "" : p.optString("text"));
         views.setTextViewText(R.id.chinese, p == null ? "" : p.optString("translation"));
         int color = prefs.getInt("fontColor", 0xff303735);
-        views.setInt(R.id.root, "setBackgroundColor", prefs.getInt("widgetBackground", 0x00000000));
+        int background = backgroundResource(prefs.getInt("widgetBackground", 0));
+        int decoration = decorationResource(prefs.getString("widgetDecoration", "flower"));
+        views.setInt(R.id.root, "setBackgroundResource", background);
+        int decorVisibility = background != 0 && decoration != 0 ? View.VISIBLE : View.GONE;
+        views.setViewVisibility(R.id.decor_start, decorVisibility);
+        views.setViewVisibility(R.id.decor_end, decorVisibility);
+        if (decorVisibility == View.VISIBLE) {
+            views.setImageViewResource(R.id.decor_start, decoration);
+            views.setImageViewResource(R.id.decor_end, decoration);
+        }
         views.setTextColor(R.id.english, color);
         views.setTextColor(R.id.chinese, color);
         float size = prefs.getInt("widgetSize", 16);

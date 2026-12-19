@@ -106,6 +106,19 @@ struct StudyView: View {
                                 }
                             }
                         }
+                        Menu("组件装饰") {
+                            ForEach(StudyStore.decorations.indices, id: \.self) { index in
+                                let option = StudyStore.decorations[index]
+                                Button {
+                                    StudyStore.widgetDecoration = option.value
+                                    changed()
+                                } label: {
+                                    if StudyStore.widgetDecoration == option.value {
+                                        Label(option.name, systemImage: "checkmark")
+                                    } else { Text(option.name) }
+                                }
+                            }
+                        }
                         Button(StudyStore.widgetLocked ? "解锁桌面组件" : "锁定桌面组件") {
                             StudyStore.widgetLocked.toggle()
                             changed()
