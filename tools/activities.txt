@@ -1,0 +1,68 @@
+@起床穿衣
+get up|起きる|일어나기|levantarse|起床
+wake up|目を覚ます|잠에서 깨기|despertarse|醒来
+get dressed|着替える|옷 갈아입기|vestirse|穿衣服
+open the curtains|カーテンを開ける|커튼 열기|abrir las cortinas|拉开窗帘
+make the bed|ベッドを整える|침대 정리하기|hacer la cama|整理床铺
+stretch|ストレッチをする|스트레칭하기|estirarse|伸展身体
+@洗漱
+brush my teeth|歯を磨く|양치하기|cepillarme los dientes|刷牙
+wash my face|顔を洗う|세수하기|lavarme la cara|洗脸
+take a shower|シャワーを浴びる|샤워하기|ducharme|洗澡
+dry my hair|髪を乾かす|머리 말리기|secarme el pelo|吹干头发
+comb my hair|髪をとかす|머리 빗기|peinarme|梳头
+wash my hands|手を洗う|손 씻기|lavarme las manos|洗手
+@吃饭做饭
+make breakfast|朝ごはんを作る|아침밥 만들기|preparar el desayuno|做早餐
+eat lunch|昼ごはんを食べる|점심 먹기|almorzar|吃午饭
+cook dinner|夕食を作る|저녁밥 만들기|preparar la cena|做晚饭
+boil water|お湯を沸かす|물 끓이기|hervir agua|烧水
+wash the vegetables|野菜を洗う|채소 씻기|lavar las verduras|洗菜
+set the table|食卓を整える|상 차리기|poner la mesa|摆餐具
+do the dishes|食器を洗う|설거지하기|lavar los platos|洗碗
+make coffee|コーヒーを入れる|커피 내리기|preparar café|冲咖啡
+@工作学习
+check my email|メールを確認する|이메일 확인하기|revisar mi correo|查看邮件
+join a meeting|会議に参加する|회의에 참석하기|asistir a una reunión|参加会议
+write a report|報告書を書く|보고서 쓰기|escribir un informe|写报告
+take notes|メモを取る|메모하기|tomar notas|记笔记
+read a chapter|一章読む|한 장 읽기|leer un capítulo|读一章
+review my notes|ノートを見直す|필기 복습하기|repasar mis apuntes|复习笔记
+practice speaking|会話の練習をする|말하기 연습하기|practicar la conversación|练习口语
+@出行
+catch the bus|バスに乗る|버스 타기|tomar el autobús|赶公交车
+walk to the station|駅まで歩く|역까지 걷기|caminar hasta la estación|走到车站
+ride a bicycle|自転車に乗る|자전거 타기|montar en bicicleta|骑自行车
+pack my bag|かばんに荷物を詰める|가방 싸기|preparar mi bolsa|收拾背包
+check the route|道順を確認する|길 확인하기|comprobar la ruta|确认路线
+@聊天娱乐
+chat with a friend|友達と話す|친구와 대화하기|charlar con un amigo|和朋友聊天
+watch a movie|映画を見る|영화 보기|ver una película|看电影
+listen to music|音楽を聴く|음악 듣기|escuchar música|听音乐
+take a photo|写真を撮る|사진 찍기|sacar una foto|拍照
+play a board game|ボードゲームをする|보드게임 하기|jugar a un juego de mesa|玩桌游
+call my family|家族に電話する|가족에게 전화하기|llamar a mi familia|给家人打电话
+@家务
+clean the room|部屋を掃除する|방 청소하기|limpiar la habitación|打扫房间
+do the laundry|洗濯する|빨래하기|lavar la ropa|洗衣服
+hang up the laundry|洗濯物を干す|빨래 널기|tender la ropa|晾衣服
+take out the trash|ごみを出す|쓰레기 버리기|sacar la basura|倒垃圾
+water the plants|植物に水をやる|식물에 물 주기|regar las plantas|给植物浇水
+@手工
+cut the paper|紙を切る|종이 자르기|cortar el papel|剪纸
+paint a picture|絵を描く|그림 그리기|pintar un cuadro|画画
+sew a button|ボタンを縫う|단추 달기|coser un botón|缝纽扣
+wrap a gift|贈り物を包む|선물 포장하기|envolver un regalo|包装礼物
+measure the fabric|布の寸法を測る|천 길이 재기|medir la tela|量布料
+@购物健康
+buy groceries|食料品を買う|장보기|comprar alimentos|买菜
+check the price|値段を確認する|가격 확인하기|comprobar el precio|查看价格
+pay the bill|会計を済ませる|계산하기|pagar la cuenta|结账
+take a walk|散歩する|산책하기|dar un paseo|散步
+check my temperature|体温を測る|체온 재기|tomarme la temperatura|量体温
+@睡觉
+get ready for bed|寝る準備をする|잘 준비 하기|prepararme para dormir|准备睡觉
+set the alarm|目覚ましをセットする|알람 맞추기|poner la alarma|设置闹钟
+turn off the light|電気を消す|불 끄기|apagar la luz|关灯
+read before bed|寝る前に本を読む|자기 전에 책 읽기|leer antes de dormir|睡前读书
+go to sleep|眠る|잠들기|dormirme|入睡

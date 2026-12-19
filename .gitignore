@@ -1,0 +1,15 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+**/xcuserdata/
+**/DerivedData/
+__pycache__/
+android/.local-build/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.idsig

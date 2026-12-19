@@ -1,0 +1,121 @@
+@洗漱
+toothbrush|歯ブラシ|칫솔|el cepillo de dientes|牙刷
+toothpaste|歯磨き粉|치약|la pasta de dientes|牙膏
+face towel|洗顔タオル|세안 수건|la toalla facial|洗脸毛巾
+soap|石けん|비누|el jabón|肥皂
+shampoo|シャンプー|샴푸|el champú|洗发水
+comb|くし|빗|el peine|梳子
+hair dryer|ドライヤー|드라이어|el secador|吹风机
+mirror|鏡|거울|el espejo|镜子
+razor|カミソリ|면도기|la cuchilla de afeitar|剃须刀
+hand cream|ハンドクリーム|핸드크림|la crema de manos|护手霜
+@起床穿衣
+alarm clock|目覚まし時計|알람 시계|el despertador|闹钟
+pillow|枕|베개|la almohada|枕头
+blanket|毛布|담요|la manta|毯子
+shirt|シャツ|셔츠|la camisa|衬衫
+coat|コート|코트|el abrigo|外套
+sock|靴下|양말|el calcetín|袜子
+shoe|靴|신발|el zapato|鞋
+scarf|マフラー|목도리|la bufanda|围巾
+hat|帽子|모자|el sombrero|帽子
+watch|腕時計|손목시계|el reloj de pulsera|手表
+@吃饭做饭
+cup|カップ|컵|la taza|杯子
+plate|皿|접시|el plato|盘子
+spoon|スプーン|숟가락|la cuchara|勺子
+fork|フォーク|포크|el tenedor|叉子
+kettle|やかん|주전자|la tetera|烧水壶
+pan|フライパン|프라이팬|la sartén|平底锅
+knife|包丁|식칼|el cuchillo de cocina|菜刀
+cutting board|まな板|도마|la tabla de cortar|砧板
+rice cooker|炊飯器|전기밥솥|la arrocera|电饭煲
+glass|グラス|유리잔|el vaso|玻璃杯
+food container|保存容器|밀폐 용기|el recipiente de comida|保鲜盒
+napkin|ナプキン|냅킨|la servilleta|餐巾
+@工作学习
+computer|パソコン|컴퓨터|el ordenador|电脑
+keyboard|キーボード|키보드|el teclado|键盘
+mouse|マウス|마우스|el ratón|鼠标
+notebook|ノート|공책|el cuaderno|笔记本
+pen|ペン|펜|el bolígrafo|笔
+pencil|鉛筆|연필|el lápiz|铅笔
+eraser|消しゴム|지우개|la goma de borrar|橡皮
+folder|ファイル|파일철|la carpeta|文件夹
+printer|プリンター|프린터|la impresora|打印机
+calendar|カレンダー|달력|el calendario|日历
+desk lamp|デスクライト|책상 램프|la lámpara de escritorio|台灯
+@出行
+backpack|リュック|배낭|la mochila|背包
+wallet|財布|지갑|la cartera|钱包
+umbrella|傘|우산|el paraguas|雨伞
+ticket|切符|표|el billete|车票
+bus card|交通カード|교통 카드|la tarjeta de transporte|公交卡
+suitcase|スーツケース|여행 가방|la maleta|行李箱
+bicycle|自転車|자전거|la bicicleta|自行车
+helmet|ヘルメット|헬멧|el casco|头盔
+map|地図|지도|el mapa|地图
+@聊天娱乐
+phone|携帯電話|휴대폰|el móvil|手机
+headphones|ヘッドホン|헤드폰|los auriculares|头戴式耳机
+speaker|スピーカー|스피커|el altavoz|音箱
+remote control|リモコン|리모컨|el mando a distancia|遥控器
+book|本|책|el libro|书
+camera|カメラ|카메라|la cámara|相机
+board game|ボードゲーム|보드게임|el juego de mesa|桌游
+photo album|アルバム|사진첩|el álbum de fotos|相册
+@家务
+broom|ほうき|빗자루|la escoba|扫帚
+mop|モップ|대걸레|la fregona|拖把
+vacuum cleaner|掃除機|진공청소기|la aspiradora|吸尘器
+laundry basket|洗濯かご|빨래 바구니|la cesta de ropa|洗衣篮
+detergent|洗剤|세제|el detergente|洗涤剂
+sponge|スポンジ|스펀지|la esponja|海绵
+trash bag|ごみ袋|쓰레기봉투|la bolsa de basura|垃圾袋
+bucket|バケツ|양동이|el cubo|水桶
+iron|アイロン|다리미|la plancha|熨斗
+@手工
+scissors|はさみ|가위|las tijeras|剪刀
+tape|テープ|테이프|la cinta adhesiva|胶带
+glue|のり|풀|el pegamento|胶水
+needle|針|바늘|la aguja|针
+thread|糸|실|el hilo|线
+paintbrush|絵筆|붓|el pincel|画笔
+paint|絵の具|물감|la pintura|颜料
+ruler|定規|자|la regla|尺子
+hammer|金づち|망치|el martillo|锤子
+@居家用品
+key|鍵|열쇠|la llave|钥匙
+door handle|ドアノブ|문손잡이|el picaporte|门把手
+chair|椅子|의자|la silla|椅子
+table|テーブル|탁자|la mesa|桌子
+sofa|ソファ|소파|el sofá|沙发
+curtain|カーテン|커튼|la cortina|窗帘
+fan|扇風機|선풍기|el ventilador|风扇
+charger|充電器|충전기|el cargador|充电器
+power cable|電源ケーブル|전원 케이블|el cable de alimentación|电源线
+light bulb|電球|전구|la bombilla|灯泡
+plant pot|植木鉢|화분|la maceta|花盆
+clock|時計|시계|el reloj|时钟
+@购物健康
+shopping bag|買い物袋|장바구니|la bolsa de compras|购物袋
+receipt|レシート|영수증|el recibo|小票
+credit card|クレジットカード|신용 카드|la tarjeta de crédito|信用卡
+shopping basket|買い物かご|쇼핑 바구니|la cesta de compras|购物篮
+thermometer|体温計|체온계|el termómetro|体温计
+bandage|包帯|붕대|la venda|绷带
+mask|マスク|마스크|la mascarilla|口罩
+water bottle|水筒|물병|la botella de agua|水瓶
+@日常用品
+box|箱|상자|la caja|盒子
+bag|袋|봉투|la bolsa|袋子
+paper|紙|종이|el papel|纸
+envelope|封筒|봉투 편지지|el sobre|信封
+stamp|切手|우표|el sello|邮票
+glasses|眼鏡|안경|las gafas|眼镜
+case|ケース|케이스|el estuche|收纳盒
+lock|錠前|자물쇠|el candado|锁
+toolbox|工具箱|공구함|la caja de herramientas|工具箱
+notepad|メモ帳|메모장|el bloc de notas|便笺本
+folder clip|クリップ|클립|el clip|夹子
+sticker|シール|스티커|la pegatina|贴纸
