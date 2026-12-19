@@ -2,7 +2,10 @@ package com.dailyspeaking;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
+import android.util.TypedValue;
 import android.content.Intent;
 import android.widget.RemoteViews;
 import org.json.JSONArray;
@@ -45,12 +48,7 @@ public class SpeakingWidget extends AppWidgetProvider {
                 (category.equals("全部") || category.equals(all.optJSONObject(i).optString("category"))))
                 list.put(all.optJSONObject(i));
         if (list.length() == 0) return null;
-        String locked = c.getSharedPreferences("study", 0).getString("locked", "");
         Set<String> known = c.getSharedPreferences("study", 0).getStringSet("known", new HashSet<>());
-        if (!locked.isEmpty() && !known.contains(locked)) {
-            for (int i = 0; i < list.length(); i++)
-                if (locked.equals(list.optJSONObject(i).optString("id"))) return list.optJSONObject(i);
-        }
         int start = Math.floorMod(LocalDate.now().toEpochDay(), list.length());
         for (int i = 0; i < list.length(); i++) {
             JSONObject p = list.optJSONObject((start + i) % list.length());
@@ -60,12 +58,22 @@ public class SpeakingWidget extends AppWidgetProvider {
     }
     static void render(Context c, AppWidgetManager manager, int id) {
         JSONObject p = current(c);
-        RemoteViews views = new RemoteViews(c.getPackageName(), R.layout.widget_text);
+        android.content.SharedPreferences prefs = c.getSharedPreferences("study", 0);
+        boolean locked = prefs.getBoolean("widgetLocked", false);
+        RemoteViews views = new RemoteViews(c.getPackageName(), locked ? R.layout.widget_text : R.layout.widget_open);
         views.setTextViewText(R.id.english, p == null ? "" : p.optString("text"));
         views.setTextViewText(R.id.chinese, p == null ? "" : p.optString("translation"));
-        int color = c.getSharedPreferences("study", 0).getInt("fontColor", 0xff303735);
+        int color = prefs.getInt("fontColor", 0xff303735);
         views.setTextColor(R.id.english, color);
         views.setTextColor(R.id.chinese, color);
+        float size = prefs.getInt("widgetSize", 16);
+        views.setTextViewTextSize(R.id.english, TypedValue.COMPLEX_UNIT_SP, size);
+        views.setTextViewTextSize(R.id.chinese, TypedValue.COMPLEX_UNIT_SP, size * 0.82f);
+        if (!locked) {
+            Intent open = new Intent(c, MainActivity.class);
+            views.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, id, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        }
         manager.updateAppWidget(id, views);
     }
     static void refresh(Context c) {

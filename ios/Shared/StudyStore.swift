@@ -29,16 +29,28 @@ enum StudyStore {
     static var languages: [String] { Array(Set(phrases.map(\.language))).sorted() }
     static var language: String {
         get { defaults.string(forKey: "language") ?? "en" }
-        set { defaults.set(newValue, forKey: "language"); unlock() }
+        set { defaults.set(newValue, forKey: "language") }
     }
     static var categories: [String] { Array(Set(phrases.map(\.category))).sorted() }
     static var category: String {
         get { defaults.string(forKey: "category") ?? "全部" }
-        set { defaults.set(newValue, forKey: "category"); unlock() }
+        set { defaults.set(newValue, forKey: "category") }
     }
-    static var locked: String? { defaults.string(forKey: "locked") }
-    static func lock(_ id: String) { defaults.set(id, forKey: "locked") }
-    static func unlock() { defaults.removeObject(forKey: "locked") }
+    static var widgetLocked: Bool {
+        get { defaults.bool(forKey: "widgetLocked") }
+        set { defaults.set(newValue, forKey: "widgetLocked"); defaults.removeObject(forKey: "locked") }
+    }
+    static var widgetSize: Double {
+        get { defaults.object(forKey: "widgetSize") as? Double ?? 18 }
+        set { defaults.set(newValue, forKey: "widgetSize") }
+    }
+    static let palette = [
+        (name: "深灰", hex: "303735"), (name: "黑色", hex: "000000"),
+        (name: "白色", hex: "FFFFFF"), (name: "灰色", hex: "808080"),
+        (name: "蓝色", hex: "3976C2"), (name: "绿色", hex: "408060"),
+        (name: "烟青色", hex: "668985"), (name: "橙色", hex: "D1873A"),
+        (name: "紫色", hex: "8856A6")
+    ]
     static var colorHex: String {
         get { defaults.string(forKey: "fontColor") ?? "303735" }
         set { defaults.set(newValue, forKey: "fontColor") }
@@ -50,18 +62,14 @@ enum StudyStore {
                      blue: Double(value & 255) / 255)
     }
     static func mark(_ id: String) {
-        if locked == id { unlock() }
         var ids = known
         ids.insert(id)
         defaults.set(Array(ids), forKey: "known")
     }
-    static func reset() { defaults.removeObject(forKey: "known"); unlock() }
+    static func reset() { defaults.removeObject(forKey: "known") }
     static func phrase(on date: Date) -> Phrase? {
         let available = phrases.filter { $0.language == language && (category == "全部" || $0.category == category) }
         guard !available.isEmpty else { return nil }
-        if let locked, !known.contains(locked), let phrase = available.first(where: { $0.id == locked }) {
-            return phrase
-        }
         let calendar = Calendar(identifier: .gregorian)
         let epoch = calendar.date(from: DateComponents(year: 1970, month: 1, day: 1))!
         let day = calendar.dateComponents([.day], from: epoch, to: calendar.startOfDay(for: date)).day ?? 0

@@ -37,21 +37,27 @@ struct StayOnWidgetIntent: AppIntent {
 
 struct SpeakingWidgetView: View {
     let entry: SpeakingEntry
-    var body: some View {
-        Button(intent: StayOnWidgetIntent()) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(entry.phrase?.text ?? "")
-                    .font(.system(size: 18, weight: .semibold))
-                Text(entry.phrase?.translation ?? "")
-                    .font(.system(size: 14))
-            }
-            .foregroundStyle(StudyStore.fontColor)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .padding(16)
-            .contentShape(Rectangle())
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(entry.phrase?.text ?? "")
+                .font(.system(size: StudyStore.widgetSize, weight: .semibold))
+            Text(entry.phrase?.translation ?? "")
+                .font(.system(size: StudyStore.widgetSize * 0.78))
         }
-        .buttonStyle(.plain)
+        .foregroundStyle(StudyStore.fontColor)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(16)
+        .contentShape(Rectangle())
+    }
+    var body: some View {
+        Group {
+            if StudyStore.widgetLocked {
+                Button(intent: StayOnWidgetIntent()) { content }.buttonStyle(.plain)
+            } else {
+                content
+            }
+        }
         .containerBackground(for: .widget) { Color.clear }
     }
 }

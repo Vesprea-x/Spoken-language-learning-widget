@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
             if (phrase != null) {
                 Set<String> known = new HashSet<>(getSharedPreferences("study", 0).getStringSet("known", new HashSet<>()));
                 known.add(phrase.optString("id"));
-                getSharedPreferences("study", 0).edit().putStringSet("known", known).remove("locked").apply();
+                getSharedPreferences("study", 0).edit().putStringSet("known", known).apply();
                 SpeakingWidget.refresh(this); show();
             }
         });
@@ -111,20 +111,20 @@ public class MainActivity extends Activity {
         PopupMenu popup = new PopupMenu(this, anchor);
         popup.getMenu().add("切换语言");
         popup.getMenu().add("语言类别");
-        popup.getMenu().add("字体颜色");
+        popup.getMenu().add("组件字体颜色");
+        popup.getMenu().add("组件字体大小");
         popup.getMenu().add("语料来源");
-        JSONObject current = SpeakingWidget.current(this);
-        boolean locked = current != null && current.optString("id").equals(
-            getSharedPreferences("study", 0).getString("locked", ""));
-        popup.getMenu().add(locked ? "解除句子锁定" : "锁定当前句子");
+        boolean locked = getSharedPreferences("study", 0).getBoolean("widgetLocked", false);
+        popup.getMenu().add(locked ? "解锁桌面组件" : "锁定桌面组件");
         popup.getMenu().add("重置熟悉记录");
         popup.setOnMenuItemClickListener(item -> {
             String title = item.getTitle().toString();
             if (title.equals("切换语言")) chooseLanguage();
             else if (title.equals("语言类别")) chooseCategory();
-            else if (title.equals("字体颜色")) chooseColor();
+            else if (title.equals("组件字体颜色")) chooseColor();
+            else if (title.equals("组件字体大小")) chooseSize();
             else if (title.equals("语料来源")) showSource();
-            else if (title.equals("锁定当前句子") || title.equals("解除句子锁定")) toggleLock(locked);
+            else if (title.equals("锁定桌面组件") || title.equals("解锁桌面组件")) toggleLock(locked);
             else resetKnown();
             return true;
         });
@@ -146,40 +146,33 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("语料来源").setView(content).setPositiveButton("关闭", null).show();
     }
     void toggleLock(boolean locked) {
-        android.content.SharedPreferences.Editor editor = getSharedPreferences("study", 0).edit();
-        JSONObject phrase = SpeakingWidget.current(this);
-        if (locked) editor.remove("locked");
-        else if (phrase != null) editor.putString("locked", phrase.optString("id"));
-        editor.apply();
+        getSharedPreferences("study", 0).edit().putBoolean("widgetLocked", !locked).remove("locked").apply();
         changed();
     }
     void chooseColor() {
-        EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setHint("#303735");
-        input.setText(String.format(Locale.US, "#%06X", getSharedPreferences("study", 0).getInt("fontColor", INK) & 0xffffff));
-        new AlertDialog.Builder(this).setTitle("字体颜色")
-            .setView(input).setMessage("输入六位十六进制颜色，例如 #FFFFFF")
-            .setNeutralButton("默认", (d, w) -> {
-                getSharedPreferences("study", 0).edit().putInt("fontColor", INK).apply(); changed();
-            })
-            .setNegativeButton("取消", null)
-            .setPositiveButton("保存", (d, w) -> {
-                String hex = input.getText().toString().trim();
-                if (!hex.matches("#?[0-9a-fA-F]{6}")) {
-                    Toast.makeText(this, "颜色格式无效", Toast.LENGTH_SHORT).show(); return;
-                }
-                if (!hex.startsWith("#")) hex = "#" + hex;
-                getSharedPreferences("study", 0).edit().putInt("fontColor", Color.parseColor(hex)).apply();
-                changed();
-            }).show();
+        String[] names = {"深灰", "黑色", "白色", "灰色", "蓝色", "绿色", "烟青色", "橙色", "紫色"};
+        int[] colors = {INK, 0xff000000, 0xffffffff, 0xff808080, 0xff3976c2,
+            0xff408060, 0xff668985, 0xffd1873a, 0xff8856a6};
+        new AlertDialog.Builder(this).setTitle("组件字体颜色").setItems(names, (d, i) -> {
+            getSharedPreferences("study", 0).edit().putInt("fontColor", colors[i]).apply();
+            changed();
+        }).show();
+    }
+    void chooseSize() {
+        int[] sizes = {12, 14, 16, 18, 20, 22, 24, 26, 28};
+        String[] labels = new String[sizes.length];
+        for (int i = 0; i < sizes.length; i++) labels[i] = sizes[i] + " sp";
+        new AlertDialog.Builder(this).setTitle("组件字体大小").setItems(labels, (d, i) -> {
+            getSharedPreferences("study", 0).edit().putInt("widgetSize", sizes[i]).apply();
+            changed();
+        }).show();
     }
     void chooseLanguage() {
         List<String> codes = SpeakingWidget.languages(this);
         String[] names = new String[codes.size()];
         for (int i = 0; i < codes.size(); i++) names[i] = languageName(codes.get(i));
         new AlertDialog.Builder(this).setTitle("切换语言").setItems(names, (d, i) -> {
-            getSharedPreferences("study", 0).edit().putString("language", codes.get(i)).remove("locked").apply();
+            getSharedPreferences("study", 0).edit().putString("language", codes.get(i)).apply();
             changed();
         }).show();
     }
@@ -187,14 +180,14 @@ public class MainActivity extends Activity {
         List<String> categories = new ArrayList<>();
         categories.add("全部"); categories.addAll(SpeakingWidget.categories(this));
         new AlertDialog.Builder(this).setTitle("语言类别").setItems(categories.toArray(new String[0]), (d, i) -> {
-            getSharedPreferences("study", 0).edit().putString("category", categories.get(i)).remove("locked").apply();
+            getSharedPreferences("study", 0).edit().putString("category", categories.get(i)).apply();
             changed();
         }).show();
     }
     void resetKnown() {
         new AlertDialog.Builder(this).setMessage("恢复所有已标记熟悉的句子？")
             .setNegativeButton("取消", null).setPositiveButton("重置", (d, i) -> {
-                getSharedPreferences("study", 0).edit().remove("known").remove("locked").apply(); changed();
+                getSharedPreferences("study", 0).edit().remove("known").apply(); changed();
             }).show();
     }
     void changed() { SpeakingWidget.refresh(this); show(); }

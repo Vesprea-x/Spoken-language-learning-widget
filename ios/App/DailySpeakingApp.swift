@@ -16,9 +16,6 @@ struct StudyView: View {
     @State private var speech = AVSpeechSynthesizer()
     @State private var revision = 0
     @State private var confirmReset = false
-    @State private var showColor = false
-    @State private var colorInput = ""
-    @State private var invalidColor = false
     @State private var showSource = false
 
     private func speak(_ phrase: Phrase) {
@@ -71,13 +68,33 @@ struct StudyView: View {
                                 }
                             }
                         }
-                        Button("字体颜色") {
-                            colorInput = StudyStore.colorHex
-                            showColor = true
+                        Menu("组件字体颜色") {
+                            ForEach(StudyStore.palette.indices, id: \.self) { index in
+                                let option = StudyStore.palette[index]
+                                Button {
+                                    StudyStore.colorHex = option.hex
+                                    changed()
+                                } label: {
+                                    if StudyStore.colorHex == option.hex {
+                                        Label(option.name, systemImage: "checkmark")
+                                    } else { Text(option.name) }
+                                }
+                            }
                         }
-                        Button(phrase?.id != nil && phrase?.id == StudyStore.locked ? "解除句子锁定" : "锁定当前句子") {
-                            if phrase?.id != nil && phrase?.id == StudyStore.locked { StudyStore.unlock() }
-                            else if let phrase { StudyStore.lock(phrase.id) }
+                        Menu("组件字体大小") {
+                            ForEach([12, 14, 16, 18, 20, 22, 24, 26, 28], id: \.self) { size in
+                                Button {
+                                    StudyStore.widgetSize = Double(size)
+                                    changed()
+                                } label: {
+                                    if StudyStore.widgetSize == Double(size) {
+                                        Label("\(size) pt", systemImage: "checkmark")
+                                    } else { Text("\(size) pt") }
+                                }
+                            }
+                        }
+                        Button(StudyStore.widgetLocked ? "解锁桌面组件" : "锁定桌面组件") {
+                            StudyStore.widgetLocked.toggle()
                             changed()
                         }
                         Button("重置熟悉记录") { confirmReset = true }
@@ -130,24 +147,6 @@ struct StudyView: View {
                 }
             }
             .padding(20)
-        }
-        .alert("字体颜色", isPresented: $showColor) {
-            TextField("六位颜色代码", text: $colorInput)
-            Button("保存") {
-                let hex = colorInput.trimmingCharacters(in: .whitespacesAndNewlines)
-                    .replacingOccurrences(of: "#", with: "")
-                if hex.count == 6 && UInt32(hex, radix: 16) != nil {
-                    StudyStore.colorHex = hex
-                    changed()
-                } else { invalidColor = true }
-            }
-            Button("默认") { StudyStore.colorHex = "303735"; changed() }
-            Button("取消", role: .cancel) {}
-        } message: {
-            Text("输入六位十六进制颜色，例如 FFFFFF")
-        }
-        .alert("颜色格式无效", isPresented: $invalidColor) {
-            Button("确定", role: .cancel) {}
         }
         .sheet(isPresented: $showSource) {
             NavigationStack {
