@@ -38,7 +38,7 @@ struct StayOnWidgetIntent: AppIntent {
 struct SpeakingWidgetView: View {
     let entry: SpeakingEntry
     private var content: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .center, spacing: 6) {
             Text(entry.phrase?.text ?? "")
                 .font(.system(size: StudyStore.widgetSize, weight: .semibold))
             Text(entry.phrase?.translation ?? "")
@@ -70,7 +70,7 @@ struct SpeakingWidget: Widget {
             SpeakingWidgetView(entry: entry)
         }
         .configurationDisplayName("每日口语")
-        .description("透明口语文本组件")
+        .description("支持透明或纯色背景的居中口语组件")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }
