@@ -45,8 +45,8 @@ struct SpeakingWidgetView: View {
                 .font(.system(size: StudyStore.widgetSize * 0.78))
         }
         .foregroundStyle(StudyStore.fontColor)
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         .padding(16)
         .contentShape(Rectangle())
     }
@@ -58,7 +58,7 @@ struct SpeakingWidgetView: View {
                 content
             }
         }
-        .containerBackground(for: .widget) { Color.clear }
+        .containerBackground(for: .widget) { StudyStore.widgetBackground }
     }
 }
 

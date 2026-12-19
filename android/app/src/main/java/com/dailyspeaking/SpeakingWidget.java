@@ -64,6 +64,7 @@ public class SpeakingWidget extends AppWidgetProvider {
         views.setTextViewText(R.id.english, p == null ? "" : p.optString("text"));
         views.setTextViewText(R.id.chinese, p == null ? "" : p.optString("translation"));
         int color = prefs.getInt("fontColor", 0xff303735);
+        views.setInt(R.id.root, "setBackgroundColor", prefs.getInt("widgetBackground", 0x00000000));
         views.setTextColor(R.id.english, color);
         views.setTextColor(R.id.chinese, color);
         float size = prefs.getInt("widgetSize", 16);

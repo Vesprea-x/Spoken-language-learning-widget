@@ -113,6 +113,7 @@ public class MainActivity extends Activity {
         popup.getMenu().add("语言类别");
         popup.getMenu().add("组件字体颜色");
         popup.getMenu().add("组件字体大小");
+        popup.getMenu().add("组件背景");
         popup.getMenu().add("语料来源");
         boolean locked = getSharedPreferences("study", 0).getBoolean("widgetLocked", false);
         popup.getMenu().add(locked ? "解锁桌面组件" : "锁定桌面组件");
@@ -123,6 +124,7 @@ public class MainActivity extends Activity {
             else if (title.equals("语言类别")) chooseCategory();
             else if (title.equals("组件字体颜色")) chooseColor();
             else if (title.equals("组件字体大小")) chooseSize();
+            else if (title.equals("组件背景")) chooseBackground();
             else if (title.equals("语料来源")) showSource();
             else if (title.equals("锁定桌面组件") || title.equals("解锁桌面组件")) toggleLock(locked);
             else resetKnown();
@@ -164,6 +166,15 @@ public class MainActivity extends Activity {
         for (int i = 0; i < sizes.length; i++) labels[i] = sizes[i] + " sp";
         new AlertDialog.Builder(this).setTitle("组件字体大小").setItems(labels, (d, i) -> {
             getSharedPreferences("study", 0).edit().putInt("widgetSize", sizes[i]).apply();
+            changed();
+        }).show();
+    }
+    void chooseBackground() {
+        String[] names = {"透明", "米白", "白色", "黑色", "深灰", "灰色", "烟青色", "蓝色", "绿色", "橙色", "紫色"};
+        int[] colors = {0x00000000, 0xfff8f4e9, 0xffffffff, 0xff000000, INK, 0xff808080,
+            TEAL, 0xff3976c2, 0xff408060, 0xffd1873a, 0xff8856a6};
+        new AlertDialog.Builder(this).setTitle("组件背景").setItems(names, (d, i) -> {
+            getSharedPreferences("study", 0).edit().putInt("widgetBackground", colors[i]).apply();
             changed();
         }).show();
     }

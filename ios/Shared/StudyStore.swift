@@ -56,10 +56,23 @@ enum StudyStore {
         set { defaults.set(newValue, forKey: "fontColor") }
     }
     static var fontColor: Color {
-        let value = UInt32(colorHex, radix: 16) ?? 0x303735
+        color(colorHex)
+    }
+    static func color(_ hex: String) -> Color {
+        let value = UInt32(hex, radix: 16) ?? 0x303735
         return Color(red: Double((value >> 16) & 255) / 255,
                      green: Double((value >> 8) & 255) / 255,
                      blue: Double(value & 255) / 255)
+    }
+    static let backgrounds = [
+        (name: "透明", hex: ""), (name: "米白", hex: "F8F4E9")
+    ] + palette
+    static var backgroundHex: String {
+        get { defaults.string(forKey: "widgetBackground") ?? "" }
+        set { defaults.set(newValue, forKey: "widgetBackground") }
+    }
+    static var widgetBackground: Color {
+        backgroundHex.isEmpty ? .clear : color(backgroundHex)
     }
     static func mark(_ id: String) {
         var ids = known
