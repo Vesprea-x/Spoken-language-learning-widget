@@ -28,54 +28,31 @@ struct SpeakingProvider: TimelineProvider {
     }
 }
 
-struct MarkKnownIntent: AppIntent {
-    static var title: LocalizedStringResource = "标记熟悉"
-    @Parameter(title: "句子编号") var phraseID: String
-    init() {}
-    init(phraseID: String) { self.phraseID = phraseID }
-    func perform() async throws -> some IntentResult {
-        StudyStore.mark(phraseID)
-        WidgetCenter.shared.reloadAllTimelines()
-        return .result()
-    }
+// WidgetKit normally opens the app on a tap. A local intent handles the tap in place.
+struct StayOnWidgetIntent: AppIntent {
+    static var title: LocalizedStringResource = "保持小组件"
+    static var openAppWhenRun: Bool = false
+    func perform() async throws -> some IntentResult { .result() }
 }
 
 struct SpeakingWidgetView: View {
     let entry: SpeakingEntry
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Link(destination: URL(string: "dailyspeaking://menu")!) {
-                    Image(systemName: "line.3.horizontal")
-                }
-                Spacer()
-                Link(destination: URL(string: "dailyspeaking://speak")!) {
-                    Image(systemName: "speaker.wave.2")
-                }
+        Button(intent: StayOnWidgetIntent()) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(entry.phrase?.text ?? "")
+                    .font(.system(size: 18, weight: .semibold))
+                Text(entry.phrase?.translation ?? "")
+                    .font(.system(size: 14))
             }
-            .foregroundStyle(Color(red: 0.40, green: 0.54, blue: 0.52))
-            HStack(spacing: 8) {
-              VStack(alignment: .leading, spacing: 3) {
-                Text(entry.phrase?.text ?? "All caught up!")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Color(red: 0.19, green: 0.22, blue: 0.21))
-                Text(entry.phrase?.translation ?? "已全部熟悉，请打开应用重置")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Color(red: 0.40, green: 0.54, blue: 0.52))
-              }
-              .frame(maxWidth: .infinity, alignment: .leading)
-              if let phrase = entry.phrase {
-                Button(intent: MarkKnownIntent(phraseID: phrase.id)) {
-                    Text("熟悉").font(.caption).foregroundStyle(.white)
-                }
-                .buttonStyle(.bordered)
-                .tint(Color(red: 0.40, green: 0.54, blue: 0.52))
-              }
-            }
+            .foregroundStyle(StudyStore.fontColor)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(16)
+            .contentShape(Rectangle())
         }
-        .containerBackground(for: .widget) {
-            Color(red: 0.97, green: 0.96, blue: 0.91)
-        }
+        .buttonStyle(.plain)
+        .containerBackground(for: .widget) { Color.clear }
     }
 }
 
@@ -87,7 +64,8 @@ struct SpeakingWidget: Widget {
             SpeakingWidgetView(entry: entry)
         }
         .configurationDisplayName("每日口语")
-        .description("每天一句英语，点击熟悉后换一句。")
+        .description("透明口语文本组件")
         .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
     }
 }

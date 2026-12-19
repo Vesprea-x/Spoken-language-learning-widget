@@ -20,23 +20,12 @@ public class MainActivity extends Activity {
     static final int PAPER = 0xfff8f4e9, INK = 0xff303735, TEAL = 0xff668985;
     TextToSpeech speech;
     boolean ready;
-    boolean pendingSpeak;
-    boolean pendingMenu;
-    TextView menuButton;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(PAPER);
         getWindow().setNavigationBarColor(PAPER);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        pendingSpeak = "com.dailyspeaking.SPEAK".equals(getIntent().getAction());
-        pendingMenu = "com.dailyspeaking.MENU".equals(getIntent().getAction());
-        speech = new TextToSpeech(this, status -> {
-            ready = status == TextToSpeech.SUCCESS;
-            if (pendingSpeak && ready) {
-                pendingSpeak = false;
-                speak(SpeakingWidget.current(this));
-            }
-        });
+        speech = new TextToSpeech(this, status -> ready = status == TextToSpeech.SUCCESS);
         show();
     }
     int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
@@ -57,7 +46,6 @@ public class MainActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView menu = label("☰", 26, TEAL);
-        menuButton = menu;
         menu.setContentDescription("语言和类别");
         menu.setOnClickListener(v -> settings(v));
         top.addView(menu, dp(48), dp(48));
@@ -92,7 +80,7 @@ public class MainActivity extends Activity {
             if (phrase != null) {
                 Set<String> known = new HashSet<>(getSharedPreferences("study", 0).getStringSet("known", new HashSet<>()));
                 known.add(phrase.optString("id"));
-                getSharedPreferences("study", 0).edit().putStringSet("known", known).apply();
+                getSharedPreferences("study", 0).edit().putStringSet("known", known).remove("locked").apply();
                 SpeakingWidget.refresh(this); show();
             }
         });
@@ -103,10 +91,6 @@ public class MainActivity extends Activity {
             reset.setOnClickListener(v -> resetKnown()); page.addView(reset);
         }
         setContentView(page);
-        if (pendingMenu) {
-            pendingMenu = false;
-            menu.post(() -> settings(menu));
-        }
     }
     void speak(JSONObject phrase) {
         if (phrase == null) return;
@@ -127,22 +111,75 @@ public class MainActivity extends Activity {
         PopupMenu popup = new PopupMenu(this, anchor);
         popup.getMenu().add("切换语言");
         popup.getMenu().add("语言类别");
+        popup.getMenu().add("字体颜色");
+        popup.getMenu().add("语料来源");
+        JSONObject current = SpeakingWidget.current(this);
+        boolean locked = current != null && current.optString("id").equals(
+            getSharedPreferences("study", 0).getString("locked", ""));
+        popup.getMenu().add(locked ? "解除句子锁定" : "锁定当前句子");
         popup.getMenu().add("重置熟悉记录");
         popup.setOnMenuItemClickListener(item -> {
             String title = item.getTitle().toString();
             if (title.equals("切换语言")) chooseLanguage();
             else if (title.equals("语言类别")) chooseCategory();
+            else if (title.equals("字体颜色")) chooseColor();
+            else if (title.equals("语料来源")) showSource();
+            else if (title.equals("锁定当前句子") || title.equals("解除句子锁定")) toggleLock(locked);
             else resetKnown();
             return true;
         });
         popup.show();
+    }
+    void showSource() {
+        JSONObject p = SpeakingWidget.current(this);
+        String message = "句子来自 Tatoeba，采用 CC BY 2.0 FR 许可。\nhttps://tatoeba.org\nhttps://creativecommons.org/licenses/by/2.0/fr/";
+        if (p != null && p.has("sourceId")) {
+            message += "\n\n原文 · " + p.optString("author") + "\nhttps://tatoeba.org/en/sentences/show/" + p.optString("sourceId");
+            message += "\n\n翻译 · " + p.optString("translationAuthor") + "\nhttps://tatoeba.org/en/sentences/show/" + p.optString("translationId");
+            if (!p.isNull("translationViaEnglishId")) message += "\n中文通过英文关联匹配。";
+        }
+        TextView content = new TextView(this);
+        content.setText(message);
+        content.setAutoLinkMask(android.text.util.Linkify.WEB_URLS);
+        content.setTextIsSelectable(true);
+        content.setPadding(dp(20), dp(12), dp(20), dp(12));
+        new AlertDialog.Builder(this).setTitle("语料来源").setView(content).setPositiveButton("关闭", null).show();
+    }
+    void toggleLock(boolean locked) {
+        android.content.SharedPreferences.Editor editor = getSharedPreferences("study", 0).edit();
+        JSONObject phrase = SpeakingWidget.current(this);
+        if (locked) editor.remove("locked");
+        else if (phrase != null) editor.putString("locked", phrase.optString("id"));
+        editor.apply();
+        changed();
+    }
+    void chooseColor() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint("#303735");
+        input.setText(String.format(Locale.US, "#%06X", getSharedPreferences("study", 0).getInt("fontColor", INK) & 0xffffff));
+        new AlertDialog.Builder(this).setTitle("字体颜色")
+            .setView(input).setMessage("输入六位十六进制颜色，例如 #FFFFFF")
+            .setNeutralButton("默认", (d, w) -> {
+                getSharedPreferences("study", 0).edit().putInt("fontColor", INK).apply(); changed();
+            })
+            .setNegativeButton("取消", null)
+            .setPositiveButton("保存", (d, w) -> {
+                String hex = input.getText().toString().trim();
+                if (!hex.matches("#?[0-9a-fA-F]{6}")) {
+                    Toast.makeText(this, "颜色格式无效", Toast.LENGTH_SHORT).show(); return;
+                }
+                if (!hex.startsWith("#")) hex = "#" + hex;
+                getSharedPreferences("study", 0).edit().putInt("fontColor", Color.parseColor(hex)).apply();
+                changed();
+            }).show();
     }
     void chooseLanguage() {
         List<String> codes = SpeakingWidget.languages(this);
         String[] names = new String[codes.size()];
         for (int i = 0; i < codes.size(); i++) names[i] = languageName(codes.get(i));
         new AlertDialog.Builder(this).setTitle("切换语言").setItems(names, (d, i) -> {
-            getSharedPreferences("study", 0).edit().putString("language", codes.get(i)).apply();
+            getSharedPreferences("study", 0).edit().putString("language", codes.get(i)).remove("locked").apply();
             changed();
         }).show();
     }
@@ -150,14 +187,14 @@ public class MainActivity extends Activity {
         List<String> categories = new ArrayList<>();
         categories.add("全部"); categories.addAll(SpeakingWidget.categories(this));
         new AlertDialog.Builder(this).setTitle("语言类别").setItems(categories.toArray(new String[0]), (d, i) -> {
-            getSharedPreferences("study", 0).edit().putString("category", categories.get(i)).apply();
+            getSharedPreferences("study", 0).edit().putString("category", categories.get(i)).remove("locked").apply();
             changed();
         }).show();
     }
     void resetKnown() {
         new AlertDialog.Builder(this).setMessage("恢复所有已标记熟悉的句子？")
             .setNegativeButton("取消", null).setPositiveButton("重置", (d, i) -> {
-                getSharedPreferences("study", 0).edit().remove("known").apply(); changed();
+                getSharedPreferences("study", 0).edit().remove("known").remove("locked").apply(); changed();
             }).show();
     }
     void changed() { SpeakingWidget.refresh(this); show(); }

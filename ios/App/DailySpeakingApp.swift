@@ -16,7 +16,10 @@ struct StudyView: View {
     @State private var speech = AVSpeechSynthesizer()
     @State private var revision = 0
     @State private var confirmReset = false
-    @State private var showSettings = false
+    @State private var showColor = false
+    @State private var colorInput = ""
+    @State private var invalidColor = false
+    @State private var showSource = false
 
     private func speak(_ phrase: Phrase) {
         speech.stopSpeaking(at: .immediate)
@@ -68,7 +71,17 @@ struct StudyView: View {
                                 }
                             }
                         }
+                        Button("字体颜色") {
+                            colorInput = StudyStore.colorHex
+                            showColor = true
+                        }
+                        Button(phrase?.id != nil && phrase?.id == StudyStore.locked ? "解除句子锁定" : "锁定当前句子") {
+                            if phrase?.id != nil && phrase?.id == StudyStore.locked { StudyStore.unlock() }
+                            else if let phrase { StudyStore.lock(phrase.id) }
+                            changed()
+                        }
                         Button("重置熟悉记录") { confirmReset = true }
+                        Button("语料来源") { showSource = true }
                     } label: {
                         Image(systemName: "line.3.horizontal").font(.title2)
                             .frame(width: 48, height: 48)
@@ -118,44 +131,47 @@ struct StudyView: View {
             }
             .padding(20)
         }
-        .onOpenURL { url in
-            if url.host == "menu" { showSettings = true }
-            if url.host == "speak", let current = StudyStore.phrase(on: Date()) { speak(current) }
+        .alert("字体颜色", isPresented: $showColor) {
+            TextField("六位颜色代码", text: $colorInput)
+            Button("保存") {
+                let hex = colorInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                    .replacingOccurrences(of: "#", with: "")
+                if hex.count == 6 && UInt32(hex, radix: 16) != nil {
+                    StudyStore.colorHex = hex
+                    changed()
+                } else { invalidColor = true }
+            }
+            Button("默认") { StudyStore.colorHex = "303735"; changed() }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("输入六位十六进制颜色，例如 FFFFFF")
         }
-        .sheet(isPresented: $showSettings) {
+        .alert("颜色格式无效", isPresented: $invalidColor) {
+            Button("确定", role: .cancel) {}
+        }
+        .sheet(isPresented: $showSource) {
             NavigationStack {
                 List {
-                    Section("切换语言") {
-                        ForEach(StudyStore.languages, id: \.self) { code in
-                            Button {
-                                StudyStore.language = code
-                                changed()
-                            } label: {
-                                HStack {
-                                    Text(languageName(code))
-                                    Spacer()
-                                    if code == StudyStore.language { Image(systemName: "checkmark") }
-                                }
-                            }
-                        }
+                    Section("语料许可") {
+                        Link("Tatoeba", destination: URL(string: "https://tatoeba.org")!)
+                        Link("CC BY 2.0 FR", destination: URL(string: "https://creativecommons.org/licenses/by/2.0/fr/")!)
                     }
-                    Section("语言类别") {
-                        ForEach(["全部"] + StudyStore.categories, id: \.self) { category in
-                            Button {
-                                StudyStore.category = category
-                                changed()
-                            } label: {
-                                HStack {
-                                    Text(category)
-                                    Spacer()
-                                    if category == StudyStore.category { Image(systemName: "checkmark") }
-                                }
+                    if let phrase, let id = phrase.sourceId {
+                        Section("当前原文") {
+                            Text(phrase.author ?? "")
+                            Link("查看原文", destination: URL(string: "https://tatoeba.org/en/sentences/show/\(id)")!)
+                        }
+                        if let translationId = phrase.translationId {
+                            Section("中文翻译") {
+                                Text(phrase.translationAuthor ?? "")
+                                Link("查看翻译", destination: URL(string: "https://tatoeba.org/en/sentences/show/\(translationId)")!)
+                                if phrase.translationViaEnglishId != nil { Text("通过英文关联匹配") }
                             }
                         }
                     }
                 }
-                .tint(teal)
-                .toolbar { Button("完成") { showSettings = false } }
+                .navigationTitle("语料来源")
+                .toolbar { Button("关闭") { showSource = false } }
             }
         }
         .confirmationDialog("恢复所有已标记熟悉的句子？", isPresented: $confirmReset) {

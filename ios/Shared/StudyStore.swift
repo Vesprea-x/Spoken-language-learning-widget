@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 struct Phrase: Codable, Identifiable {
     let id: String
@@ -6,6 +7,11 @@ struct Phrase: Codable, Identifiable {
     let category: String
     let text: String
     let translation: String
+    var sourceId: Int? = nil
+    var author: String? = nil
+    var translationId: Int? = nil
+    var translationAuthor: String? = nil
+    var translationViaEnglishId: Int? = nil
 }
 
 enum StudyStore {
@@ -23,22 +29,39 @@ enum StudyStore {
     static var languages: [String] { Array(Set(phrases.map(\.language))).sorted() }
     static var language: String {
         get { defaults.string(forKey: "language") ?? "en" }
-        set { defaults.set(newValue, forKey: "language") }
+        set { defaults.set(newValue, forKey: "language"); unlock() }
     }
     static var categories: [String] { Array(Set(phrases.map(\.category))).sorted() }
     static var category: String {
         get { defaults.string(forKey: "category") ?? "全部" }
-        set { defaults.set(newValue, forKey: "category") }
+        set { defaults.set(newValue, forKey: "category"); unlock() }
+    }
+    static var locked: String? { defaults.string(forKey: "locked") }
+    static func lock(_ id: String) { defaults.set(id, forKey: "locked") }
+    static func unlock() { defaults.removeObject(forKey: "locked") }
+    static var colorHex: String {
+        get { defaults.string(forKey: "fontColor") ?? "303735" }
+        set { defaults.set(newValue, forKey: "fontColor") }
+    }
+    static var fontColor: Color {
+        let value = UInt32(colorHex, radix: 16) ?? 0x303735
+        return Color(red: Double((value >> 16) & 255) / 255,
+                     green: Double((value >> 8) & 255) / 255,
+                     blue: Double(value & 255) / 255)
     }
     static func mark(_ id: String) {
+        if locked == id { unlock() }
         var ids = known
         ids.insert(id)
         defaults.set(Array(ids), forKey: "known")
     }
-    static func reset() { defaults.removeObject(forKey: "known") }
+    static func reset() { defaults.removeObject(forKey: "known"); unlock() }
     static func phrase(on date: Date) -> Phrase? {
         let available = phrases.filter { $0.language == language && (category == "全部" || $0.category == category) }
         guard !available.isEmpty else { return nil }
+        if let locked, !known.contains(locked), let phrase = available.first(where: { $0.id == locked }) {
+            return phrase
+        }
         let calendar = Calendar(identifier: .gregorian)
         let epoch = calendar.date(from: DateComponents(year: 1970, month: 1, day: 1))!
         let day = calendar.dateComponents([.day], from: epoch, to: calendar.startOfDay(for: date)).day ?? 0

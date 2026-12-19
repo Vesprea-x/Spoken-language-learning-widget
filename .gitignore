@@ -13,3 +13,4 @@ android/.local-build/
 *.p12
 *.mobileprovision
 *.idsig
+.corpus-cache/
